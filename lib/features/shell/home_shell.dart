@@ -1,28 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../market/market_providers.dart';
+import '../market/market_screen.dart';
 
 /// Root scaffold: app bar and bottom navigation between the three tabs.
-/// Tabs live in an [IndexedStack] so each keeps its scroll position.
-class HomeShell extends StatefulWidget {
+///
+/// Tabs live in an [IndexedStack] so each keeps its scroll position. Hidden
+/// tabs are muted via TickerMode, which also pauses their provider
+/// subscriptions, so off-screen rows do not rebuild on ticks; they pick up
+/// the latest prices the moment they are shown again.
+class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
   @override
-  State<HomeShell> createState() => _HomeShellState();
+  ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends ConsumerState<HomeShell> {
   int _index = 0;
 
-  static const _tabs = <Widget>[
-    Center(child: Text('Watchlist')),
-    Center(child: Text('Market')),
-    Center(child: Text('Holdings')),
-  ];
+  void _openTicket(BuildContext context, String symbol) {}
 
   @override
   Widget build(BuildContext context) {
+    final tabs = <Widget>[
+      const Center(child: Text('Watchlist')),
+      MarketScreen(onOpenTicket: _openTicket),
+      const Center(child: Text('Holdings')),
+    ];
     return Scaffold(
-      appBar: AppBar(title: const Text('021 Trade')),
-      body: IndexedStack(index: _index, children: _tabs),
+      appBar: AppBar(
+        title: const Text('021 Trade'),
+        actions: const [_DebugMenu()],
+      ),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          for (var i = 0; i < tabs.length; i++)
+            TickerMode(enabled: i == _index, child: tabs[i]),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
@@ -44,6 +62,27 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Overflow menu holding the developer-only stress-test switch.
+class _DebugMenu extends ConsumerWidget {
+  const _DebugMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(feedModeProvider);
+    return PopupMenuButton<void>(
+      tooltip: 'More',
+      icon: const Icon(Icons.more_vert),
+      itemBuilder: (context) => [
+        CheckedPopupMenuItem<void>(
+          checked: mode == FeedMode.stress,
+          onTap: () => ref.read(feedModeProvider.notifier).toggle(),
+          child: const Text('Stress-test feed (debug)'),
+        ),
+      ],
     );
   }
 }
