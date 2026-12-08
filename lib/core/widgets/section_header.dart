@@ -33,7 +33,15 @@ class SectionHeader extends StatelessWidget {
               ),
             ),
           ),
-          if (trailing != null) Flexible(child: trailing!),
+          // Align keeps the trailing widget against the end edge; a bare
+          // loose Flexible would park it mid-row.
+          if (trailing != null)
+            Flexible(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: trailing,
+              ),
+            ),
         ],
       ),
     );
