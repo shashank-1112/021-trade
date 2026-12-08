@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../market/market_providers.dart';
 import '../market/market_screen.dart';
+import '../ticket/ticket_navigation.dart';
 import '../watchlist/watchlist_screen.dart';
 
 /// Root scaffold: app bar and bottom navigation between the three tabs.
@@ -21,19 +22,24 @@ class HomeShell extends ConsumerStatefulWidget {
 class _HomeShellState extends ConsumerState<HomeShell> {
   int _index = 0;
 
-  void _openTicket(BuildContext context, String symbol) {}
-
   @override
   Widget build(BuildContext context) {
-    final tabs = <Widget>[
-      WatchlistScreen(onOpenTicket: _openTicket),
-      MarketScreen(onOpenTicket: _openTicket),
-      const Center(child: Text('Holdings')),
+    const tabs = <Widget>[
+      WatchlistScreen(onOpenTicket: openTicket),
+      MarketScreen(onOpenTicket: openTicket),
+      Center(child: Text('Holdings')),
     ];
     return Scaffold(
       appBar: AppBar(
         title: const Text('021 Trade'),
-        actions: const [_DebugMenu()],
+        actions: [
+          IconButton(
+            tooltip: 'Order history',
+            icon: const Icon(Icons.receipt_long_outlined),
+            onPressed: () => openOrderHistory(context),
+          ),
+          const _DebugMenu(),
+        ],
       ),
       body: IndexedStack(
         index: _index,
