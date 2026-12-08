@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppPalette.offWhite: icon background and launch background, so the
+         system launch screen hands over to the Flutter splash seamlessly. -->
+    <color name="brand_background">#FAF7F0</color>
+</resources>
