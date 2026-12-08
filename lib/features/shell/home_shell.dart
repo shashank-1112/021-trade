@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../holdings/holdings_screen.dart';
 import '../market/market_providers.dart';
 import '../market/market_screen.dart';
 import '../ticket/ticket_navigation.dart';
@@ -27,7 +28,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     const tabs = <Widget>[
       WatchlistScreen(onOpenTicket: openTicket),
       MarketScreen(onOpenTicket: openTicket),
-      Center(child: Text('Holdings')),
+      HoldingsScreen(onOpenTicket: openTicket),
     ];
     return Scaffold(
       appBar: AppBar(
