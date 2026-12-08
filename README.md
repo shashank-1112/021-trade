@@ -9,7 +9,7 @@ stocks, and the app has four features built on it:
 | Feature | What it does |
 |---|---|
 | **Watchlist** | Multiple watchlists (create / rename / delete). Add stocks from a picker that marks the ones already added. Drag to reorder, swipe to remove (with undo). Prices update live in place. |
-| **Market** | All 10 stocks with LTP, change and change %. The price cell flashes green or red for about 300ms when it moves. |
+| **Market** | All 10 stocks with LTP, change and change %. When a price moves, its digits briefly turn green or red and fade back (about 300ms). The fade is skipped when the system asks for reduced motion. |
 | **Buy / Sell ticket** | Opens pre-filled from any row. Shows the live LTP and the projected order value, validates inline, and fills at the price at the moment you submit. Leads to a confirmation screen and an order history. |
 | **Holdings** | Quantity, average cost, LTP, current value and P&L (₹ and %), all live. Sort by P&L, symbol or value. A summary card shows invested, current value and total P&L. |
 
@@ -26,7 +26,7 @@ backend. It runs on Android, iOS, macOS and web.
 
 ```bash
 flutter analyze   # no issues
-flutter test      # 74 tests
+flutter test      # 76 tests
 ```
 
 ## Architecture
@@ -73,7 +73,7 @@ lib/
 ### Rebuild scope
 
 - Each price cell watches `quoteProvider(symbol).select((q) => (q.ltp, q.direction))`. A tick on
-  TCS rebuilds only the TCS price cell, and only that cell flashes.
+  TCS rebuilds only the TCS price cell, and only that cell pulses.
 - Rows are keyed with `ValueKey(symbol)` and wrapped in `RepaintBoundary`. Reordering a watchlist,
   or holdings re-sorting as prices move, never puts one stock's price on another stock's row.
 - The holdings list watches only the *order* of symbols. A price move rebuilds the list only if it
@@ -156,6 +156,7 @@ lib/
 | `test/data/market_feed_test.dart` | Tick grid, price floor, batching, pause/resume |
 | `test/features/ticket_screen_test.dart` | Widget test: inline validation errors, successful buy, rapid double tap |
 | `test/app_smoke_test.dart` | App boots and shows live data |
+| `test/ui/large_text_test.dart` | Every screen lays out without overflow on a 360dp phone at 100% and 200% text |
 
 ## Known limitations
 
