@@ -15,6 +15,11 @@ stocks, and the app has four features built on it:
 
 Watchlists, wallet balance (starting at ₹10,00,000), holdings and orders are saved and survive restarts.
 
+On launch, the 021 logo draws itself in: the "0" and "2" are traced stroke by stroke, the base bar
+wipes in, and the "1" rises as an up-arrow (about 1.9s). The logo is drawn from vectors
+(`lib/core/widgets/brand_logo.dart`), not an image. The app opens once both the animation and the
+saved data are ready. With reduced motion on, the finished logo shows straight away.
+
 ## Run it
 
 ```bash
@@ -26,7 +31,7 @@ backend. It runs on Android, iOS, macOS and web.
 
 ```bash
 flutter analyze   # no issues
-flutter test      # 76 tests
+flutter test      # 79 tests
 ```
 
 ## Architecture
@@ -44,7 +49,7 @@ lib/
     money/money.dart             Decimal math: tick rounding, half-up division, weighted average
     format/formatters.dart       ₹ formatting with Indian grouping (no doubles)
     theme/                       design tokens + ThemeData + TradeColors extension
-    widgets/                     loading/empty/error views, flash-on-change, rows
+    widgets/                     loading/empty/error views, flash-on-change, rows, vector logo
   data/
     models/                      immutable Quote, Instrument, Order, Holding, Watchlist, Account
     market/                      instruments, MarketFeed (random walk), QuoteBatcher (throttle)
@@ -56,6 +61,7 @@ lib/
     ticket/                      domain/ (validation, execution), form notifier, screens
     account/                     AccountNotifier: wallet + holdings + orders
     holdings/                    domain/ (aggregation, sorting), providers, screen
+    splash/                      animated logo launch screen, waits for saved data
     shell/                       app bar + bottom navigation
 ```
 
@@ -156,7 +162,20 @@ lib/
 | `test/data/market_feed_test.dart` | Tick grid, price floor, batching, pause/resume |
 | `test/features/ticket_screen_test.dart` | Widget test: inline validation errors, successful buy, rapid double tap |
 | `test/app_smoke_test.dart` | App boots and shows live data |
+| `test/features/splash_test.dart` | Logo draws in then hands off to the app, reduced motion skips it, timeline completes |
 | `test/ui/large_text_test.dart` | Every screen lays out without overflow on a 360dp phone at 100% and 200% text |
+
+## App icons
+
+The icons for Android (adaptive and legacy), iOS, macOS and web are generated from
+`assets/branding/logo_master.png`:
+
+```bash
+python3 tool/generate_brand_assets.py   # needs Pillow
+```
+
+The native launch screens show only the brand off-white (`#FAF7F0`), so the system splash hands
+straight off to the animated logo with no jump.
 
 ## Known limitations
 
