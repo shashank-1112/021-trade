@@ -16,7 +16,9 @@ void main() {
       ),
     );
     await tester.pump(); // let the async load complete
-    await tester.pump();
+    // Play through the launch animation and the fade to the app.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('021 Trade'), findsOneWidget);
     expect(find.text('My watchlist'), findsOneWidget);

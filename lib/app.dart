@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/market/feed_lifecycle.dart';
-import 'features/shell/home_shell.dart';
+import 'features/splash/splash_screen.dart';
 
 class TradeApp extends StatelessWidget {
   const TradeApp({super.key});
@@ -15,7 +15,7 @@ class TradeApp extends StatelessWidget {
       theme: AppTheme.light(),
       themeMode: ThemeMode.light,
       builder: (context, child) => FeedLifecycle(child: child!),
-      home: const HomeShell(),
+      home: const AppStartGate(),
     );
   }
 }

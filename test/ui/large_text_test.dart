@@ -61,6 +61,8 @@ void main() {
       }
 
       await show(const TradeApp());
+      await tester.pump(const Duration(seconds: 3)); // past the splash
+      await tester.pumpAndSettle();
       for (final tab in ['Market', 'Holdings', 'Watchlist']) {
         await tester.tap(find.text(tab).last);
         await tester.pumpAndSettle();

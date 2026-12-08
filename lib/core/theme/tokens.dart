@@ -12,6 +12,9 @@ abstract final class AppPalette {
   static const inkSecondary = Color(0xFF6B6B6B);
   static const hairline = Color(0xFFEDE6D3);
 
+  /// Light end of the logo's gold gradient (fades to [deepGold]).
+  static const logoGoldLight = Color(0xFFD3A92B);
+
   /// Price-move colours. Reserved for price direction only.
   static const up = Color(0xFF1E9E5A);
   static const down = Color(0xFFD64545);
