@@ -56,8 +56,14 @@ String? validateOrder({
     case OrderSide.buy:
       final value = Money.orderValue(quantity, price);
       if (value > balance) {
-        return 'Insufficient funds: order value ${Fmt.inr(value)} exceeds '
-            'available ${Fmt.inr(balance)}';
+        // Say how to fix it, not just what is wrong.
+        final affordable = (balance / price).floor();
+        return affordable == BigInt.zero
+            ? 'Insufficient funds: ${Fmt.inr(balance)} available is less '
+                  'than one share at ${Fmt.inr(price)}'
+            : 'Insufficient funds: you can buy up to '
+                  '${Fmt.quantity(affordable.toInt())} at this price '
+                  '(${Fmt.inr(balance)} available)';
       }
     case OrderSide.sell:
       if (heldQuantity == 0) return 'You do not hold any $symbol';

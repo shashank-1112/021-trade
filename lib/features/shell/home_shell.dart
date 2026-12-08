@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/app_theme.dart';
+
 import '../holdings/holdings_screen.dart';
 import '../market/market_providers.dart';
 import '../market/market_screen.dart';
@@ -32,7 +34,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     ];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('021 Trade'),
+        title: const _Wordmark(),
         actions: [
           IconButton(
             tooltip: 'Order history',
@@ -70,6 +72,35 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "021 Trade" with the numerals as the app's single brand mark: deep gold,
+/// heavy weight. This is the only place the brand colour is used as type.
+class _Wordmark extends StatelessWidget {
+  const _Wordmark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '021',
+            style: TextStyle(
+              color: context.colors.secondary,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const TextSpan(
+            text: ' Trade',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+      semanticsLabel: '021 Trade',
     );
   }
 }

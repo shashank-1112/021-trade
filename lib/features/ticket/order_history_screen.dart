@@ -50,16 +50,23 @@ class _OrderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isBuy = order.side == OrderSide.buy;
+    final secondary = context.textTheme.bodySmall?.copyWith(
+      color: context.tradeColors.textSecondary,
+    );
+    final strong = context.textTheme.titleSmall?.copyWith(
+      fontWeight: FontWeight.w600,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 44,
-            padding: const EdgeInsets.symmetric(vertical: 2),
+            constraints: const BoxConstraints(minWidth: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
               color: isBuy ? context.tradeColors.goldTint : null,
               border: Border.all(color: context.tradeColors.hairline),
@@ -77,43 +84,47 @@ class _OrderRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  order.symbol,
-                  style: context.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                _Line(
+                  leading: Text(order.symbol, style: strong),
+                  trailing: Text(Fmt.inr(order.value), style: strong),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  '${Fmt.quantity(order.quantity)} × ${Fmt.price(order.price)}',
-                  style: context.textTheme.bodySmall?.copyWith(
-                    color: context.tradeColors.textSecondary,
+                _Line(
+                  leading: Text(
+                    '${Fmt.quantity(order.quantity)} × ${Fmt.price(order.price)}',
+                    style: secondary,
+                  ),
+                  trailing: Text(
+                    Fmt.dateTime(order.timestamp),
+                    style: secondary,
                   ),
                 ),
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                Fmt.inr(order.value),
-                style: context.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                Fmt.dateTime(order.timestamp),
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: context.tradeColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
         ],
+      ),
+    );
+  }
+}
+
+/// Leading and trailing text on one line. When they don't fit side by side
+/// (very large text), the trailing part drops below and keeps its alignment.
+class _Line extends StatelessWidget {
+  const _Line({required this.leading, required this.trailing});
+
+  final Widget leading;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: AppSpacing.sm,
+        children: [leading, trailing],
       ),
     );
   }

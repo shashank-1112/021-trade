@@ -2,24 +2,32 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 
-/// Paints a brief background flash behind [child] whenever [value] changes.
+/// Builds [child]-like content tinted by a short colour pulse.
 ///
-/// Only this widget's subtree animates; the [child] is built once per value
-/// and reused across animation frames.
+/// [intensity] goes from 1 (full [flashColor]) to 0 (idle) over the pulse.
+typedef FlashBuilder =
+    Widget Function(BuildContext context, Color flashColor, double intensity);
+
+/// Briefly tints its content whenever [value] changes, then fades back.
+///
+/// Used for live prices: the digits themselves turn green or red and settle
+/// back to ink, rather than flashing a background block. Calm enough for
+/// 10+ updates a second. Skipped entirely when the platform asks for reduced
+/// motion. Only this widget rebuilds during the pulse.
 class FlashOnChange extends StatefulWidget {
   const FlashOnChange({
     super.key,
     required this.value,
     required this.color,
-    required this.child,
+    required this.builder,
   });
 
-  /// When this changes (by `==`), the flash restarts.
+  /// When this changes (by `==`), the pulse restarts.
   final Object value;
 
-  /// Flash colour for the current change; null means no flash.
+  /// Pulse colour for the current change; null means no pulse.
   final Color? color;
-  final Widget child;
+  final FlashBuilder builder;
 
   @override
   State<FlashOnChange> createState() => _FlashOnChangeState();
@@ -30,18 +38,21 @@ class _FlashOnChangeState extends State<FlashOnChange>
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: AppDurations.flash,
-    value: 1, // start "faded out": no flash on first build
+    value: 1, // idle: no pulse on first build
   );
+
+  // Hold the colour for the first third, then ease back to ink.
+  static const _fade = Interval(0.3, 1, curve: Curves.easeOut);
   Color _flashColor = const Color(0x00000000);
 
   @override
   void didUpdateWidget(FlashOnChange oldWidget) {
     super.didUpdateWidget(oldWidget);
     final color = widget.color;
-    if (widget.value != oldWidget.value && color != null) {
-      _flashColor = color;
-      _controller.forward(from: 0);
-    }
+    if (widget.value == oldWidget.value || color == null) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    _flashColor = color;
+    _controller.forward(from: 0);
   }
 
   @override
@@ -54,17 +65,11 @@ class _FlashOnChangeState extends State<FlashOnChange>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
-      child: widget.child,
-      builder: (context, child) {
-        final fade = Curves.easeOut.transform(_controller.value);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: _flashColor.withValues(alpha: _flashColor.a * (1 - fade)),
-            borderRadius: BorderRadius.circular(AppRadii.sm / 2),
-          ),
-          child: child,
-        );
-      },
+      builder: (context, _) => widget.builder(
+        context,
+        _flashColor,
+        1 - _fade.transform(_controller.value),
+      ),
     );
   }
 }

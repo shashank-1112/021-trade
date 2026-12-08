@@ -62,8 +62,17 @@ void main() {
       expect(check(qty: 10), isNull); // 10 × 100 == 1000
     });
 
-    test('buy above funds is rejected', () {
-      expect(check(qty: 11), startsWith('Insufficient funds'));
+    test('buy above funds is rejected with how much is affordable', () {
+      expect(
+        check(qty: 11),
+        'Insufficient funds: you can buy up to 10 at this price '
+        '(₹1,000.00 available)',
+      );
+      expect(
+        check(qty: 1, balance: '50'),
+        'Insufficient funds: ₹50.00 available is less than one share at '
+        '₹100.00',
+      );
       // One paisa over.
       expect(check(price: '100.01', qty: 10), startsWith('Insufficient funds'));
     });

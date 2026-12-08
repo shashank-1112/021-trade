@@ -67,34 +67,31 @@ class _MarketRow extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg - 6,
+          horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
         ),
         child: Row(
           children: [
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      symbol,
-                      style: context.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    symbol,
+                    style: context.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: context.tradeColors.textSecondary,
-                      ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: context.tradeColors.textSecondary,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
             Column(
@@ -135,10 +132,17 @@ class _FeedStatus extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.xs + 2),
-          Text(
-            '${mode == FeedMode.normal ? 'Live' : 'Stress'} · $perSecond ticks/s',
-            style: context.textTheme.labelSmall?.copyWith(
-              color: context.tradeColors.textSecondary,
+          Flexible(
+            child: Text(
+              // Plain "Live" normally; the rate only matters in the debug mode.
+              mode == FeedMode.normal
+                  ? 'Live'
+                  : 'Stress test · $perSecond updates/s',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.labelSmall?.copyWith(
+                color: context.tradeColors.textSecondary,
+              ),
             ),
           ),
         ],

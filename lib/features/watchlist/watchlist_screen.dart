@@ -319,69 +319,70 @@ class _WatchlistRow extends StatelessWidget {
     return RepaintBoundary(
       child: Material(
         color: context.colors.surface,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: context.tradeColors.hairline),
-              ),
-            ),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xs,
-              AppSpacing.md,
-              AppSpacing.lg - 6,
-              AppSpacing.md,
-            ),
-            child: Row(
-              children: [
-                ReorderableDragStartListener(
-                  index: index,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                    ),
-                    child: Icon(
-                      Icons.drag_indicator,
-                      size: 20,
-                      color: context.tradeColors.textSecondary,
-                      semanticLabel: 'Reorder $symbol',
-                    ),
-                  ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  0,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.sm,
                 ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        symbol,
-                        style: context.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        instrumentFor(symbol)?.name ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.textTheme.bodySmall?.copyWith(
-                          color: context.tradeColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                child: Row(
                   children: [
-                    LivePrice(symbol),
-                    const SizedBox(height: 2),
-                    LiveChange(symbol),
+                    ReorderableDragStartListener(
+                      index: index,
+                      // 48dp target: the visible glyph is small, the grip is not.
+                      child: SizedBox.square(
+                        dimension: 48,
+                        child: Icon(
+                          Icons.drag_indicator,
+                          size: 20,
+                          color: context.tradeColors.textSecondary,
+                          semanticLabel: 'Reorder $symbol',
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            symbol,
+                            style: context.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            instrumentFor(symbol)?.name ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: context.tradeColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        LivePrice(symbol),
+                        const SizedBox(height: 2),
+                        LiveChange(symbol),
+                      ],
+                    ),
                   ],
                 ),
-              ],
+              ),
             ),
-          ),
+            // Same inset hairline as the Market list.
+            const Divider(indent: AppSpacing.lg),
+          ],
         ),
       ),
     );

@@ -33,20 +33,25 @@ class DetailRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.md),
+          // Align, not a bare Text: a loose Flexible would leave the value
+          // starting mid-row instead of against the trailing edge.
           Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style:
-                  (emphasize
-                          ? context.textTheme.titleMedium
-                          : context.textTheme.bodyMedium)
-                      ?.copyWith(
-                        color: valueColor,
-                        fontWeight: emphasize
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                      ),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style:
+                    (emphasize
+                            ? context.textTheme.titleMedium
+                            : context.textTheme.bodyMedium)
+                        ?.copyWith(
+                          color: valueColor,
+                          fontWeight: emphasize
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+              ),
             ),
           ),
         ],

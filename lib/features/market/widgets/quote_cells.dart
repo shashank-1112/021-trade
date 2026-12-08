@@ -7,10 +7,11 @@ import '../../../core/widgets/flash_on_change.dart';
 import '../../../data/models/quote.dart';
 import '../market_providers.dart';
 
-/// Live last-traded price for [symbol] with a green/red flash on change.
+/// Live last-traded price for [symbol]; the digits pulse green/red on change.
 ///
 /// Watches only `(ltp, direction)` of its own symbol, so it is the only
 /// widget in a row that rebuilds and animates on a price tick.
+/// Uses [TradeColors.up]/[TradeColors.down] for the pulse.
 class LivePrice extends ConsumerWidget {
   const LivePrice(this.symbol, {super.key, this.style});
 
@@ -23,21 +24,24 @@ class LivePrice extends ConsumerWidget {
       quoteProvider(symbol).select((q) => (q.ltp, q.direction)),
     );
     final colors = context.tradeColors;
+    final base = (style ?? context.textTheme.titleSmall)!.copyWith(
+      fontWeight: style?.fontWeight ?? FontWeight.w600,
+    );
+    final idle = base.color ?? context.colors.onSurface;
     return RepaintBoundary(
       child: FlashOnChange(
         value: ltp,
         color: switch (direction) {
-          TickDirection.up => colors.upFlash,
-          TickDirection.down => colors.downFlash,
+          TickDirection.up => colors.up,
+          TickDirection.down => colors.down,
           TickDirection.flat => null,
         },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          child: Text(
-            Fmt.price(ltp),
-            style: style ?? context.textTheme.titleSmall,
-            textAlign: TextAlign.right,
-          ),
+        builder: (context, flash, intensity) => Text(
+          Fmt.price(ltp),
+          style: intensity == 0
+              ? base
+              : base.copyWith(color: Color.lerp(idle, flash, intensity)),
+          textAlign: TextAlign.right,
         ),
       ),
     );
@@ -57,16 +61,14 @@ class LiveChange extends ConsumerWidget {
       quoteProvider(symbol).select((q) => (q.change, q.changePct)),
     );
     final base = style ?? context.textTheme.bodySmall;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Text(
-        '${Fmt.signed(change)} (${Fmt.percent(pct)})',
-        style: base?.copyWith(
-          color: context.tradeColors.forSign(change.sign),
-          fontWeight: FontWeight.w500,
-        ),
-        textAlign: TextAlign.right,
+    return Text(
+      '${Fmt.signed(change)} (${Fmt.percent(pct)})',
+      style: base?.copyWith(
+        color: context.tradeColors.forSign(change.sign),
+        // Bold: green/red then meet the 3:1 floor for bold text.
+        fontWeight: FontWeight.w700,
       ),
+      textAlign: TextAlign.right,
     );
   }
 }

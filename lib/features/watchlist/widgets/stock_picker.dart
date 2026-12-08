@@ -68,8 +68,9 @@ class _StockPicker extends ConsumerWidget {
                     ),
                     trailing: Icon(
                       added ? Icons.check_circle : Icons.add_circle_outline,
+                      // Deep gold: 3.8:1 on white (gold itself is 2.4:1).
                       color: added
-                          ? context.colors.primary
+                          ? context.colors.secondary
                           : context.tradeColors.textSecondary,
                       semanticLabel: added ? 'Added' : 'Add',
                     ),

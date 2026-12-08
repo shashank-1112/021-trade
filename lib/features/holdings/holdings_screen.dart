@@ -132,6 +132,7 @@ class _SummaryCard extends ConsumerWidget {
                     Fmt.percent(summary.pnlPct),
                     style: context.textTheme.titleSmall?.copyWith(
                       color: pnlColor,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -212,14 +213,17 @@ class _FundsBar extends ConsumerWidget {
         AppSpacing.lg,
         0,
       ),
-      child: Row(
+      // Wrap: label and amount share a line when they fit, and the amount
+      // drops below the label at very large text sizes.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.md,
         children: [
-          Expanded(
-            child: Text(
-              'Available funds',
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.tradeColors.textSecondary,
-              ),
+          Text(
+            'Available funds',
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: context.tradeColors.textSecondary,
             ),
           ),
           Text(
@@ -252,24 +256,28 @@ class _SortMenu extends ConsumerWidget {
             child: Text(s.label),
           ),
       ],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.sort, size: 16, color: context.colors.secondary),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              sort.label,
-              style: context.textTheme.labelMedium?.copyWith(
-                color: context.colors.secondary,
-                fontWeight: FontWeight.w600,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.sort, size: 18, color: context.colors.secondary),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  'Sort: ${sort.label}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.labelMedium?.copyWith(
+                    color: context.colors.secondary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -328,13 +336,16 @@ class _HoldingTile extends ConsumerWidget {
                   Fmt.signed(row.pnl),
                   style: context.textTheme.titleSmall?.copyWith(
                     color: pnlColor,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   Fmt.percent(row.pnlPct),
-                  style: context.textTheme.bodySmall?.copyWith(color: pnlColor),
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: pnlColor,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text('Value ${Fmt.price(row.currentValue)}', style: secondary),

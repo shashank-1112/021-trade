@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// Brand colours that do not fit in [ColorScheme] (price moves, flashes).
+/// Brand colours that do not fit in [ColorScheme] (price moves, hairlines).
 @immutable
 class TradeColors extends ThemeExtension<TradeColors> {
   const TradeColors({
     required this.up,
     required this.down,
-    required this.upFlash,
-    required this.downFlash,
     required this.goldTint,
     required this.hairline,
     required this.textSecondary,
@@ -17,8 +15,6 @@ class TradeColors extends ThemeExtension<TradeColors> {
 
   final Color up;
   final Color down;
-  final Color upFlash;
-  final Color downFlash;
   final Color goldTint;
   final Color hairline;
   final Color textSecondary;
@@ -26,8 +22,6 @@ class TradeColors extends ThemeExtension<TradeColors> {
   static const light = TradeColors(
     up: AppPalette.up,
     down: AppPalette.down,
-    upFlash: Color(0x331E9E5A),
-    downFlash: Color(0x33D64545),
     goldTint: AppPalette.goldTint,
     hairline: AppPalette.hairline,
     textSecondary: AppPalette.inkSecondary,
@@ -44,16 +38,12 @@ class TradeColors extends ThemeExtension<TradeColors> {
   TradeColors copyWith({
     Color? up,
     Color? down,
-    Color? upFlash,
-    Color? downFlash,
     Color? goldTint,
     Color? hairline,
     Color? textSecondary,
   }) => TradeColors(
     up: up ?? this.up,
     down: down ?? this.down,
-    upFlash: upFlash ?? this.upFlash,
-    downFlash: downFlash ?? this.downFlash,
     goldTint: goldTint ?? this.goldTint,
     hairline: hairline ?? this.hairline,
     textSecondary: textSecondary ?? this.textSecondary,
@@ -65,8 +55,6 @@ class TradeColors extends ThemeExtension<TradeColors> {
     return TradeColors(
       up: Color.lerp(up, other.up, t)!,
       down: Color.lerp(down, other.down, t)!,
-      upFlash: Color.lerp(upFlash, other.upFlash, t)!,
-      downFlash: Color.lerp(downFlash, other.downFlash, t)!,
       goldTint: Color.lerp(goldTint, other.goldTint, t)!,
       hairline: Color.lerp(hairline, other.hairline, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
@@ -203,7 +191,12 @@ abstract final class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: AppPalette.deepGold),
+        // Bold: deep gold text is 3.8:1 on white, which meets the 3:1
+        // minimum for bold text but not the 4.5:1 for regular weight.
+        style: TextButton.styleFrom(
+          foregroundColor: AppPalette.deepGold,
+          textStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(

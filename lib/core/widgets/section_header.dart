@@ -24,6 +24,8 @@ class SectionHeader extends StatelessWidget {
           Expanded(
             child: Text(
               title.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: context.textTheme.labelMedium?.copyWith(
                 color: context.colors.secondary,
                 fontWeight: FontWeight.w700,
@@ -31,7 +33,7 @@ class SectionHeader extends StatelessWidget {
               ),
             ),
           ),
-          ?trailing,
+          if (trailing != null) Flexible(child: trailing!),
         ],
       ),
     );

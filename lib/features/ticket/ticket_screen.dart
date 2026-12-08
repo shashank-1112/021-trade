@@ -41,22 +41,42 @@ class TicketScreen extends ConsumerWidget {
     );
     return Scaffold(
       appBar: AppBar(title: Text(symbol)),
+      // The submit bar is part of the body (not bottomNavigationBar) so the
+      // Buy/Sell button stays visible above the keyboard while typing.
       body: switch (accountStatus) {
         _Status.loading => const LoadingView(),
         _Status.error => ErrorView(
           message: 'Your account could not be loaded.',
           onRetry: () => ref.invalidate(accountProvider),
         ),
-        _Status.ready => _TicketBody(args: args),
+        _Status.ready => Column(
+          children: [
+            Expanded(child: _TicketBody(args: args)),
+            _SubmitBar(args: args),
+          ],
+        ),
       },
-      bottomNavigationBar: accountStatus == _Status.ready
-          ? _SubmitBar(args: args)
-          : null,
     );
   }
 }
 
 enum _Status { loading, error, ready }
+
+/// Places the order and, on success, replaces the ticket with the
+/// confirmation screen. Invalid input just reveals the inline error.
+Future<void> submitTicket(
+  BuildContext context,
+  WidgetRef ref,
+  TicketArgs args,
+) async {
+  final navigator = Navigator.of(context);
+  final order = await ref.read(ticketFormProvider(args).notifier).submit();
+  if (order != null) {
+    await navigator.pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => ConfirmationScreen(order: order)),
+    );
+  }
+}
 
 class _TicketBody extends ConsumerWidget {
   const _TicketBody({required this.args});
@@ -111,27 +131,27 @@ class _QuoteHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Text(
-            instrumentFor(symbol)?.name ?? symbol,
-            style: context.textTheme.bodyMedium?.copyWith(
-              color: context.tradeColors.textSecondary,
-            ),
+        Text(
+          instrumentFor(symbol)?.name ?? symbol,
+          style: context.textTheme.bodyMedium?.copyWith(
+            color: context.tradeColors.textSecondary,
           ),
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.md,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             LivePrice(
               symbol,
-              style: context.textTheme.headlineSmall?.copyWith(
+              style: context.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
-            LiveChange(symbol),
+            LiveChange(symbol, style: context.textTheme.bodyMedium),
           ],
         ),
       ],
@@ -168,8 +188,9 @@ class _QuantityFieldState extends ConsumerState<_QuantityField> {
       controller: _controller,
       enabled: widget.enabled,
       autofocus: true,
-      keyboardType: TextInputType.number,
+      keyboardType: const TextInputType.numberWithOptions(),
       textInputAction: TextInputAction.done,
+      onSubmitted: (_) => submitTicket(context, ref, widget.args),
       // Length cap only; everything else is validated with an inline error
       // rather than silently swallowed.
       inputFormatters: [LengthLimitingTextInputFormatter(12)],
@@ -234,18 +255,6 @@ class _SubmitBar extends ConsumerWidget {
 
   final TicketArgs args;
 
-  Future<void> _submit(BuildContext context, WidgetRef ref) async {
-    final navigator = Navigator.of(context);
-    final order = await ref.read(ticketFormProvider(args).notifier).submit();
-    if (order != null) {
-      await navigator.pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => ConfirmationScreen(order: order),
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final form = ref.watch(ticketFormProvider(args));
@@ -261,11 +270,13 @@ class _SubmitBar extends ConsumerWidget {
           AppSpacing.lg,
           AppSpacing.sm,
           AppSpacing.lg,
-          AppSpacing.lg,
+          AppSpacing.md,
         ),
         child: FilledButton(
           key: TicketScreen.submitButtonKey,
-          onPressed: form.submitting ? null : () => _submit(context, ref),
+          onPressed: form.submitting
+              ? null
+              : () => submitTicket(context, ref, args),
           child: form.submitting
               ? const SizedBox.square(
                   dimension: 20,
