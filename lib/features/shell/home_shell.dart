@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../market/market_providers.dart';
 import '../market/market_screen.dart';
+import '../watchlist/watchlist_screen.dart';
 
 /// Root scaffold: app bar and bottom navigation between the three tabs.
 ///
@@ -25,7 +26,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final tabs = <Widget>[
-      const Center(child: Text('Watchlist')),
+      WatchlistScreen(onOpenTicket: _openTicket),
       MarketScreen(onOpenTicket: _openTicket),
       const Center(child: Text('Holdings')),
     ];

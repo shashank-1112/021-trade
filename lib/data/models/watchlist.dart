@@ -80,3 +80,56 @@ List<T> reorderList<T>(List<T> items, int oldIndex, int newIndex) {
   result.insert(target, item);
   return result;
 }
+
+/// All watchlists plus which one is selected. Every method returns a new
+/// value; unchanged watchlists keep their identity, so `select`-ing one
+/// list does not rebuild when another list changes.
+@immutable
+class WatchlistsState {
+  WatchlistsState({required List<Watchlist> lists, String? selectedId})
+    : lists = List.unmodifiable(lists),
+      selectedId = _resolveSelected(lists, selectedId);
+
+  final List<Watchlist> lists;
+
+  /// Id of the selected list; null only when there are no lists.
+  final String? selectedId;
+
+  Watchlist? get selected => byId(selectedId);
+
+  Watchlist? byId(String? id) =>
+      id == null ? null : lists.where((w) => w.id == id).firstOrNull;
+
+  WatchlistsState select(String id) =>
+      WatchlistsState(lists: lists, selectedId: id);
+
+  /// Adds a list and selects it.
+  WatchlistsState added(Watchlist list) =>
+      WatchlistsState(lists: [...lists, list], selectedId: list.id);
+
+  WatchlistsState removed(String id) {
+    final index = lists.indexWhere((w) => w.id == id);
+    if (index < 0) return this;
+    final remaining = [...lists]..removeAt(index);
+    // Keep the selection; if the selected list went, select its neighbour.
+    final nextSelected = selectedId != id
+        ? selectedId
+        : remaining.isEmpty
+        ? null
+        : remaining[index.clamp(0, remaining.length - 1)].id;
+    return WatchlistsState(lists: remaining, selectedId: nextSelected);
+  }
+
+  /// Replaces the list with [id] by `update(list)`.
+  WatchlistsState updated(String id, Watchlist Function(Watchlist) update) {
+    final index = lists.indexWhere((w) => w.id == id);
+    if (index < 0) return this;
+    final next = [...lists]..[index] = update(lists[index]);
+    return WatchlistsState(lists: next, selectedId: selectedId);
+  }
+
+  static String? _resolveSelected(List<Watchlist> lists, String? id) {
+    if (lists.any((w) => w.id == id)) return id;
+    return lists.firstOrNull?.id;
+  }
+}
